@@ -1,0 +1,23 @@
+# --- 编译输出 ---
+target/
+out/
+build/
+
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# --- Eclipse / VS Code ---
+.vscode/
+.classpath
+.project
+.settings/
+
+# --- 日志文件 ---
+*.log
+
+# --- 本地敏感配置文件 (千万别传数据库密码) ---
+.env
+db.properties
