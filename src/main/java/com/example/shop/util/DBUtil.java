@@ -4,12 +4,15 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 
 public class DBUtil {
     private static final HikariDataSource DS;
 
     static {
         HikariConfig config = new HikariConfig();
+        // 显式指定驱动类：Tomcat 的 WebappClassLoader 下 DriverManager 不会自动发现 WEB-INF/lib 里的驱动
+        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         // 连接 shop 数据库
         config.setJdbcUrl("jdbc:mysql://127.0.0.1:3306/shop?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true");
         config.setUsername("root");          // 你的数据库用户名
@@ -18,8 +21,8 @@ public class DBUtil {
         DS = new HikariDataSource(config);
     }
 
-    // 获取连接的方法
-    public static Connection getConnection() throws Exception {
+    // 获取连接的方法（HikariCP 的 getConnection 只会抛 SQLException）
+    public static Connection getConnection() throws SQLException {
         return DS.getConnection();
     }
 

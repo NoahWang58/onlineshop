@@ -21,3 +21,22 @@ build/
 # --- 本地敏感配置文件 (千万别传数据库密码) ---
 .env
 db.properties
+mail.properties
+
+# --- 个人规划文档（不提交） ---
+无关文件/
+/.smarttomcat/shop/conf/catalina.properties
+/.smarttomcat/shop/conf/context.xml
+/sql/data.sql
+/src/main/webapp/WEB-INF/views/goods_list.jsp
+/src/main/java/com/example/shop/controller/GoodsServlet.java
+/.smarttomcat/shop/conf/jaspic-providers.xml
+/.smarttomcat/shop/conf/jaspic-providers.xsd
+/.smarttomcat/shop/conf/logging.properties
+/src/main/java/com/example/shop/model/Product.java
+/src/main/java/com/example/shop/dao/ProductDao.java
+/sql/schema.sql
+/.smarttomcat/shop/conf/server.xml
+/.smarttomcat/shop/conf/tomcat-users.xml
+/.smarttomcat/shop/conf/tomcat-users.xsd
+/.smarttomcat/shop/conf/web.xml
