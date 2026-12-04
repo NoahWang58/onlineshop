@@ -17,7 +17,11 @@ shop/
 │  ├─ controller/         # Servlet：接收请求、调 DAO/Service、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
 │  ├─ model/              # 实体类，与数据库表对应
+│  ├─ service/            # 业务规则与事务（P4 起使用）
 │  └─ util/               # DBUtil：HikariCP 连接池
+├─ src/main/resources/
+│  ├─ db.properties.example  # 数据库配置模板（提交到 Git）
+│  └─ db.properties          # 真实账号密码（已在 .gitignore 中，不提交）
 ├─ src/main/webapp/
 │  ├─ WEB-INF/
 │  │  ├─ web.xml          # Jakarta EE 6.0 部署描述符
@@ -35,7 +39,10 @@ shop/
    mysql -uroot -p < sql/data.sql
    ```
 
-2. **配置数据库连接**：修改 `src/main/java/com/example/shop/util/DBUtil.java` 中的用户名和密码。
+2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
+
+   > `db.properties` 已被 `.gitignore` 排除，不会提交到 GitHub。
+   > 服务器部署时也可以把配置放到项目外，用 JVM 参数指定：`-Dshop.db.config=/opt/shop/db.properties`。
 
 3. **构建**：
 
@@ -68,4 +75,5 @@ shop/
 - [ ] P6 后台商品管理
 - [ ] P7 后台订单管理
 - [ ] P8 销售统计报表
+- [ ] P8.5 客户管理 + 浏览/购买日志
 - [ ] P9 安全加固 + 部署
