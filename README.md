@@ -26,7 +26,7 @@ shop/
 │  ├─ WEB-INF/
 │  │  ├─ web.xml          # Jakarta EE 6.0 部署描述符
 │  │  └─ views/           # JSP 视图（不能通过 URL 直接访问）
-│  └─ index.jsp           # 首页，当前转发到 /goods
+│  └─ index.jsp           # 首页，转发到 /products
 └─ pom.xml                # war 打包
 ```
 
@@ -54,7 +54,8 @@ shop/
 
 5. **访问**：
 
-   - 商品列表：<http://localhost:8080/shop/goods>
+   - 商品列表：<http://localhost:8080/shop/products>
+   - 商品详情：<http://localhost:8080/shop/product?id=1>
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号

@@ -42,6 +42,7 @@ public class ProductServlet extends HttpServlet {
 
     private void showList(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        // 关键词统一 trim，null 转成空串，避免 SQL 里出现 "%null%"
         String keyword = trimToEmpty(req.getParameter("keyword"));
         int page = Math.max(1, parseInt(req.getParameter("page"), 1));
 
@@ -49,9 +50,10 @@ public class ProductServlet extends HttpServlet {
             long total = productDao.count(keyword);
             int totalPages = (int) ((total + PAGE_SIZE - 1) / PAGE_SIZE);
             if (totalPages > 0 && page > totalPages) {
-                // 页码越界时回到最后一页，避免出现空白列表
+                // 页码越界（例如手工输入 page=99）时回到最后一页，避免出现空白列表
                 page = totalPages;
             }
+            // 先算 offset 再查数据：offset = (页码 - 1) * 每页条数
             int offset = (page - 1) * PAGE_SIZE;
             List<Product> products = productDao.search(keyword, offset, PAGE_SIZE);
 

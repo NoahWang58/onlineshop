@@ -29,6 +29,8 @@ public class ProductDao {
      */
     public List<Product> search(String keyword, int offset, int size) throws SQLException {
         boolean hasKeyword = hasText(keyword);
+        // 只有带关键词时才拼 WHERE；LIMIT/OFFSET 用占位符，参数由 setInt 绑定，
+        // 不存在把用户输入拼进 SQL 的问题
         String sql = COLUMNS + (hasKeyword ? KEYWORD_CONDITION : "") + " ORDER BY id LIMIT ? OFFSET ?";
 
         List<Product> products = new ArrayList<>();
@@ -36,6 +38,7 @@ public class ProductDao {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             int index = 1;
             if (hasKeyword) {
+                // LIKE '%关键词%'：模糊匹配商品名，% 由 Java 侧拼好再作为参数传入
                 ps.setString(index++, likeValue(keyword));
             }
             ps.setInt(index++, size);
