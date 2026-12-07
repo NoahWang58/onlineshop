@@ -1,0 +1,13 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+  公共页头：导航栏。
+  使用方式：<%@ include file="fragments/header.jspf" %>
+  只使用 EL，不依赖额外标签库。
+  片段必须自己声明 pageEncoding，否则 Jasper 会按 ISO-8859-1 读取中文。
+--%>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="${pageContext.request.contextPath}/products">在线商城</a>
+        <span class="navbar-text text-white-50 d-none d-md-inline">网络应用架构设计与开发 · 课程大作业</span>
+    </div>
+</nav>

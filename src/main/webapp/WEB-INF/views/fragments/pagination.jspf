@@ -1,0 +1,48 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+  分页片段：依赖请求属性 result（PageResult）和 keyword。
+  使用方式：<%@ include file="fragments/pagination.jspf" %>
+--%>
+<c:if test="${result.totalPages > 1}">
+    <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+        <span class="text-muted small">
+            第 ${result.fromIndex}-${result.toIndex} 条，共 ${result.total} 条
+        </span>
+
+        <nav aria-label="商品分页">
+            <ul class="pagination mb-0">
+                <li class="page-item ${result.hasPrev ? '' : 'disabled'}">
+                    <c:url var="prevUrl" value="/products">
+                        <c:if test="${not empty keyword}">
+                            <c:param name="keyword" value="${keyword}"/>
+                        </c:if>
+                        <c:param name="page" value="${result.page - 1}"/>
+                    </c:url>
+                    <a class="page-link" href="${prevUrl}" aria-label="上一页">&laquo;</a>
+                </li>
+
+                <c:forEach begin="${result.startPage}" end="${result.endPage}" var="pageNo">
+                    <c:url var="pageUrl" value="/products">
+                        <c:if test="${not empty keyword}">
+                            <c:param name="keyword" value="${keyword}"/>
+                        </c:if>
+                        <c:param name="page" value="${pageNo}"/>
+                    </c:url>
+                    <li class="page-item ${pageNo == result.page ? 'active' : ''}">
+                        <a class="page-link" href="${pageUrl}">${pageNo}</a>
+                    </li>
+                </c:forEach>
+
+                <li class="page-item ${result.hasNext ? '' : 'disabled'}">
+                    <c:url var="nextUrl" value="/products">
+                        <c:if test="${not empty keyword}">
+                            <c:param name="keyword" value="${keyword}"/>
+                        </c:if>
+                        <c:param name="page" value="${result.page + 1}"/>
+                    </c:url>
+                    <a class="page-link" href="${nextUrl}" aria-label="下一页">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</c:if>
