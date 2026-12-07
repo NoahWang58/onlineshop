@@ -23,8 +23,7 @@ import java.util.Properties;
  *   <li>JVM 参数 {@code -Dshop.db.config=/path/db.properties}（部署时用，配置文件放在项目外）</li>
  *   <li>类路径下的 {@code db.properties}（本地开发用，位于 src/main/resources）</li>
  * </ol>
- *
- * <p>真实的 db.properties 不进 Git，仓库里只提交 db.properties.example。</p>
+
  */
 public final class DBUtil {
 
