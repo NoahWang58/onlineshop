@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 商品列表控制器：GET /goods。
- *
  * <p>只负责取参数、调 DAO、塞 attribute、转发视图；业务规则后续放进 Service。</p>
  */
 @WebServlet(name = "goodsServlet", urlPatterns = "/goods")
