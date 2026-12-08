@@ -12,13 +12,16 @@
 shop/
 ├─ sql/
 │  ├─ schema.sql          # 建库建表（product）
-│  └─ data.sql            # 商品演示数据（8 条）
+│  ├─ data.sql            # 商品演示数据（20 条）
+│  └─ 02_user.sql         # P2：user 表 + 种子账号（增量脚本）
 ├─ src/main/java/com/example/shop/
-│  ├─ controller/         # Servlet：接收请求、调 DAO/Service、转发视图
+│  ├─ controller/         # Servlet：接收请求、调 Service/DAO、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
 │  ├─ model/              # 实体类，与数据库表对应
-│  ├─ service/            # 业务规则与事务（P4 起使用）
-│  └─ util/               # DBUtil：HikariCP 连接池
+│  ├─ service/            # 业务规则与校验
+│  ├─ filter/             # 登录校验等过滤器
+│  ├─ exception/          # 业务异常
+│  └─ util/               # DBUtil、PageResult、PasswordUtil
 ├─ src/main/resources/
 │  ├─ db.properties.example  # 数据库配置模板（提交到 Git）
 │  └─ db.properties          # 真实账号密码（已在 .gitignore 中，不提交）
@@ -37,6 +40,7 @@ shop/
    ```bash
    mysql -uroot -p < sql/schema.sql
    mysql -uroot -p < sql/data.sql
+   mysql -uroot -p < sql/02_user.sql
    ```
 
 2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
@@ -56,20 +60,24 @@ shop/
 
    - 商品列表：<http://localhost:8080/shop/products>
    - 商品详情：<http://localhost:8080/shop/product?id=1>
+   - 登录：<http://localhost:8080/shop/login>
+   - 注册：<http://localhost:8080/shop/register>
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号
 
-| 角色 | 用户名 | 密码 |
-|---|---|---|
-| 顾客 | 待 P2 创建 | 待 P2 创建 |
-| 管理员 | 待 P2 创建 | 待 P2 创建 |
+| 角色 | 用户名 | 密码 | 说明 |
+|---|---|---|---|
+| 顾客 | `customer` | `demo123` | 由 `sql/02_user.sql` 初始化 |
+| 管理员 | `admin` | `admin123` | 后台功能在 P6 接入 |
+
+> 密码使用 PBKDF2-HMAC-SHA256（12 万次迭代 + 随机盐）存储，数据库里没有明文。
 
 ## 开发进度
 
 - [x] **P0** 骨架 + 商品列表（SQL / Model / DAO / Servlet / JSP）
 - [x] **P1** 商品详情 + 搜索 + 分页
-- [ ] P2 用户注册 / 登录 / 注销 + 权限
+- [x] **P2** 用户注册 / 登录 / 注销 + 权限
 - [ ] P3 购物车
 - [ ] P4 下单 + 模拟支付 + 邮件
 - [ ] P5 我的订单
