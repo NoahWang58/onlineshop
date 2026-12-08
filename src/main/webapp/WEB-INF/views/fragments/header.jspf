@@ -1,13 +1,38 @@
 <%@ page pageEncoding="UTF-8" %>
 <%--
-  公共页头：导航栏。
+  公共页头：导航栏 + 登录状态。
   使用方式：<%@ include file="fragments/header.jspf" %>
-  只使用 EL，不依赖额外标签库。
+  只使用 EL 和 JSTL core，包含页面需要先声明 c 标签库。
   片段必须自己声明 pageEncoding，否则 Jasper 会按 ISO-8859-1 读取中文。
 --%>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
         <a class="navbar-brand" href="${pageContext.request.contextPath}/products">在线商城</a>
-        <span class="navbar-text text-white-50 d-none d-md-inline">网络应用架构设计与开发 · 课程大作业</span>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item">
+                <a class="nav-link" href="${pageContext.request.contextPath}/products">全部商品</a>
+            </li>
+            <c:choose>
+                <c:when test="${not empty sessionScope.user}">
+                    <li class="nav-item">
+                        <span class="navbar-text me-lg-3">
+                            你好，<c:out value="${sessionScope.user.username}"/>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/logout">退出</a>
+                    </li>
+                </c:when>
+                <c:otherwise>
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/login">登录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/register">注册</a>
+                    </li>
+                </c:otherwise>
+            </c:choose>
+        </ul>
     </div>
 </nav>
