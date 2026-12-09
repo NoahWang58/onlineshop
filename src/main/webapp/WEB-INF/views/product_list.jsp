@@ -16,10 +16,7 @@
 
 <main class="container py-4">
 
-    <%-- 搜索栏
-         autocomplete="off"：关闭浏览器对该输入框的表单历史。
-         浏览器历史是本地数据，之前用错误编码提交过的关键词会以乱码形式留在下拉框里，
-         而且服务端每次都会回填 value，浏览器不会刷新旧记录，所以干脆关掉。 --%>
+    <%-- 搜索栏autocomplete="off"：关闭浏览器对该输入框的表单历史。--%>
     <form class="row g-2 mb-4" method="get" action="${pageContext.request.contextPath}/products"
           autocomplete="off">
         <div class="col-12 col-md-6">
