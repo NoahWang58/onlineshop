@@ -1,6 +1,7 @@
 package com.example.shop.controller;
 
 import com.example.shop.model.User;
+import com.example.shop.service.CartService;
 import com.example.shop.service.UserService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,6 +22,7 @@ public class LoginServlet extends HttpServlet {
     private static final String VIEW = "/WEB-INF/views/login.jsp";
 
     private final UserService userService = new UserService();
+    private final CartService cartService = new CartService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -51,6 +53,8 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = req.getSession(true);
             session.setAttribute("user", user);
             session.setAttribute("role", user.getRole());
+            // 登录后立刻把购物车件数放进 session，导航栏角标才是对的
+            session.setAttribute("cartCount", cartService.count(user.getId()));
 
             resp.sendRedirect(safeRedirect(req));
         } catch (SQLException e) {

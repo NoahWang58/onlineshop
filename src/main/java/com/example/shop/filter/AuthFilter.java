@@ -41,6 +41,10 @@ public class AuthFilter implements Filter {
         if (req.getQueryString() != null && !req.getQueryString().isEmpty()) {
             target += "?" + req.getQueryString();
         }
+        // 加购/改数量/删除都是 POST，登录后无法重放，统一回跳到购物车页
+        if (target.startsWith("/cart/")) {
+            target = "/cart";
+        }
         String loginUrl = req.getContextPath() + "/login?redirect="
                 + URLEncoder.encode(target, StandardCharsets.UTF_8);
         resp.sendRedirect(loginUrl);

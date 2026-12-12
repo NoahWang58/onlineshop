@@ -13,7 +13,8 @@ shop/
 ├─ sql/
 │  ├─ schema.sql          # 建库建表（product）
 │  ├─ data.sql            # 商品演示数据（20 条）
-│  └─ 02_user.sql         # P2：user 表 + 种子账号（增量脚本）
+│  ├─ 02_user.sql         # P2：user 表 + 种子账号（增量脚本）
+│  └─ 03_cart.sql         # P3：购物车表（增量脚本）
 ├─ src/main/java/com/example/shop/
 │  ├─ controller/         # Servlet：接收请求、调 Service/DAO、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
@@ -41,6 +42,7 @@ shop/
    mysql -uroot -p < sql/schema.sql
    mysql -uroot -p < sql/data.sql
    mysql -uroot -p < sql/02_user.sql
+   mysql -uroot -p < sql/03_cart.sql
    ```
 
 2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
@@ -62,6 +64,7 @@ shop/
    - 商品详情：<http://localhost:8080/shop/product?id=1>
    - 登录：<http://localhost:8080/shop/login>
    - 注册：<http://localhost:8080/shop/register>
+   - 购物车：<http://localhost:8080/shop/cart>（需登录）
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号
@@ -78,7 +81,7 @@ shop/
 - [x] **P0** 骨架 + 商品列表（SQL / Model / DAO / Servlet / JSP）
 - [x] **P1** 商品详情 + 搜索 + 分页
 - [x] **P2** 用户注册 / 登录 / 注销 + 权限
-- [ ] P3 购物车
+- [x] **P3** 购物车
 - [ ] P4 下单 + 模拟支付 + 邮件
 - [ ] P5 我的订单
 - [ ] P6 后台商品管理

@@ -55,9 +55,22 @@
 
                     <hr>
 
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-primary" disabled
-                                title="购物车功能将在 P3 阶段开放">加入购物车（待开放）</button>
+                    <div class="d-flex gap-2 align-items-center">
+                        <c:choose>
+                            <c:when test="${product.stock > 0}">
+                                <form class="d-flex gap-2 align-items-center" method="post"
+                                      action="${pageContext.request.contextPath}/cart/add">
+                                    <input type="hidden" name="productId" value="${product.id}">
+                                    <label class="visually-hidden" for="quantity">数量</label>
+                                    <input type="number" class="form-control" id="quantity" name="quantity"
+                                           value="1" min="1" max="${product.stock}" style="width: 90px;">
+                                    <button type="submit" class="btn btn-primary">加入购物车</button>
+                                </form>
+                            </c:when>
+                            <c:otherwise>
+                                <button type="button" class="btn btn-secondary" disabled>暂时缺货</button>
+                            </c:otherwise>
+                        </c:choose>
                         <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/products">继续浏览</a>
                     </div>
 
