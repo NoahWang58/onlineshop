@@ -20,16 +20,23 @@ import java.sql.SQLException;
 @WebServlet(name = "registerServlet", urlPatterns = "/register")
 public class RegisterServlet extends HttpServlet {
 
+    /** 注册视图路径。 */
     private static final String VIEW = "/WEB-INF/views/register.jsp";
 
     private final UserService userService = new UserService();
 
+    /**
+     * 显示注册页。
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.getRequestDispatcher(VIEW).forward(req, resp);
     }
 
+    /**
+     * 处理注册提交：取参数 → 调 Service 校验并写库 → 成功跳登录页，失败回填表单。
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -40,6 +47,7 @@ public class RegisterServlet extends HttpServlet {
 
         try {
             userService.register(username, email, password, confirmPassword);
+            // 注册成功不自动登录，跳到登录页并带上成功标记
             resp.sendRedirect(req.getContextPath() + "/login?registered=1");
         } catch (ValidationException e) {
             // 用户输入问题：回到表单，保留已填的用户名和邮箱
