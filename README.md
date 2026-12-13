@@ -13,8 +13,8 @@ shop/
 ├─ sql/
 │  ├─ schema.sql          # 建库建表（product）
 │  ├─ data.sql            # 商品演示数据（20 条）
-│  ├─ 02_user.sql         # P2：user 表 + 种子账号（增量脚本）
-│  └─ 03_cart.sql         # P3：购物车表（增量脚本）
+│  ├─ user.sql         # P2：user 表 + 种子账号（增量脚本）
+│  └─ cart.sql         # P3：购物车表（增量脚本）
 ├─ src/main/java/com/example/shop/
 │  ├─ controller/         # Servlet：接收请求、调 Service/DAO、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
@@ -41,8 +41,8 @@ shop/
    ```bash
    mysql -uroot -p < sql/schema.sql
    mysql -uroot -p < sql/data.sql
-   mysql -uroot -p < sql/02_user.sql
-   mysql -uroot -p < sql/03_cart.sql
+   mysql -uroot -p < sql/user.sql
+   mysql -uroot -p < sql/cart.sql
    ```
 
 2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
@@ -71,7 +71,7 @@ shop/
 
 | 角色 | 用户名 | 密码 | 说明 |
 |---|---|---|---|
-| 顾客 | `customer` | `demo123` | 由 `sql/02_user.sql` 初始化 |
+| 顾客 | `customer` | `demo123` | 由 `sql/user.sql` 初始化 |
 | 管理员 | `admin` | `admin123` | 后台功能在 P6 接入 |
 
 > 密码使用 PBKDF2-HMAC-SHA256（12 万次迭代 + 随机盐）存储，数据库里没有明文。
