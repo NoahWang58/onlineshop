@@ -19,17 +19,27 @@ import java.sql.SQLException;
 @WebServlet(name = "loginServlet", urlPatterns = "/login")
 public class LoginServlet extends HttpServlet {
 
+    /** 登录视图路径。 */
     private static final String VIEW = "/WEB-INF/views/login.jsp";
 
     private final UserService userService = new UserService();
     private final CartService cartService = new CartService();
 
+    /**
+     * 显示登录页。
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.getRequestDispatcher(VIEW).forward(req, resp);
     }
 
+    /**
+     * 处理登录提交。
+     *
+     * <p>校验通过后：销毁旧会话（防会话固定）→ 新建会话 → 写入用户、角色、购物车件数 →
+     * 跳转到 redirect 指定的站内地址或商品列表。</p>
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -39,6 +49,7 @@ public class LoginServlet extends HttpServlet {
         try {
             User user = userService.login(username, password);
             if (user == null) {
+                // 统一提示，不区分“用户不存在”和“密码错误”
                 req.setAttribute("error", "用户名或密码错误");
                 req.setAttribute("username", username);
                 req.getRequestDispatcher(VIEW).forward(req, resp);
@@ -63,7 +74,10 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * 登录后回跳：只接受站内相对路径，防止把用户重定向到外部站点（开放重定向）。
+     * 计算登录成功后的跳转地址。
+     *
+     * <p>只接受以 “/” 开头的站内相对路径，且不能是 “//” 形式的协议相对地址，
+     * 防止把用户重定向到外部站点（开放重定向）。</p>
      */
     private String safeRedirect(HttpServletRequest req) {
         String redirect = req.getParameter("redirect");

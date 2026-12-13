@@ -17,6 +17,7 @@ import java.util.List;
  */
 public class CartDao {
 
+    /** 购物车 + 商品信息的连表查询。 */
     private static final String LIST_SQL =
             "SELECT c.id, c.product_id, p.name, p.price, p.stock, c.quantity "
                     + "FROM cart_item c JOIN product p ON c.product_id = p.id "
@@ -24,6 +25,9 @@ public class CartDao {
 
     /**
      * 查询某用户的购物车，按加入顺序返回。
+     *
+     * @param userId 用户 ID
+     * @return 购物车项列表，可能为空
      */
     public List<CartItem> findByUser(long userId) throws SQLException {
         List<CartItem> items = new ArrayList<>();
@@ -40,7 +44,9 @@ public class CartDao {
     }
 
     /**
-     * 查询某用户购物车里的某个商品，不存在返回 null。
+     * 查询某用户购物车里的某个商品，用于判断是新增还是累加。
+     *
+     * @return 购物车项，不存在返回 null
      */
     public CartItem findByUserAndProduct(long userId, long productId) throws SQLException {
         String sql = "SELECT c.id, c.product_id, p.name, p.price, p.stock, c.quantity "
@@ -57,7 +63,7 @@ public class CartDao {
     }
 
     /**
-     * 加入购物车（不存在则插入）。
+     * 加入购物车（调用方已确认该商品不在购物车中）。
      */
     public void insert(long userId, long productId, int quantity) throws SQLException {
         String sql = "INSERT INTO cart_item (user_id, product_id, quantity) VALUES (?, ?, ?)";
@@ -71,7 +77,7 @@ public class CartDao {
     }
 
     /**
-     * 修改数量。
+     * 修改某用户购物车中某商品的数量。
      */
     public void updateQuantity(long userId, long productId, int quantity) throws SQLException {
         String sql = "UPDATE cart_item SET quantity = ? WHERE user_id = ? AND product_id = ?";
@@ -98,7 +104,9 @@ public class CartDao {
     }
 
     /**
-     * 购物车商品总件数（用于导航栏角标）。
+     * 统计购物车商品总件数（数量求和），用于导航栏角标。
+     *
+     * <p>COALESCE 保证购物车为空时返回 0 而不是 NULL。</p>
      */
     public int countQuantity(long userId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(quantity), 0) FROM cart_item WHERE user_id = ?";
@@ -111,6 +119,9 @@ public class CartDao {
         }
     }
 
+    /**
+     * 把结果集当前行映射为 CartItem 对象。
+     */
     private CartItem mapRow(ResultSet rs) throws SQLException {
         CartItem item = new CartItem();
         item.setId(rs.getLong("id"));
