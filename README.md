@@ -14,7 +14,8 @@ shop/
 │  ├─ schema.sql          # 建库建表（product）
 │  ├─ data.sql            # 商品演示数据（20 条）
 │  ├─ user.sql         # P2：user 表 + 种子账号（增量脚本）
-│  └─ cart.sql         # P3：购物车表（增量脚本）
+│  ├─ cart.sql         # P3：购物车表（增量脚本）
+│  └─ order.sql        # P4：orders / order_item / email_log（增量脚本）
 ├─ src/main/java/com/example/shop/
 │  ├─ controller/         # Servlet：接收请求、调 Service/DAO、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
@@ -24,8 +25,10 @@ shop/
 │  ├─ exception/          # 业务异常
 │  └─ util/               # DBUtil、PageResult、PasswordUtil
 ├─ src/main/resources/
-│  ├─ db.properties.example  # 数据库配置模板（提交到 Git）
-│  └─ db.properties          # 真实账号密码（已在 .gitignore 中，不提交）
+│  ├─ db.properties.example   # 数据库配置模板（提交到 Git）
+│  ├─ mail.properties.example # 邮件配置模板（提交到 Git）
+│  ├─ db.properties           # 真实账号密码（已在 .gitignore 中，不提交）
+│  └─ mail.properties         # SMTP 授权码（不提交）
 ├─ src/main/webapp/
 │  ├─ WEB-INF/
 │  │  ├─ web.xml          # Jakarta EE 6.0 部署描述符
@@ -43,12 +46,16 @@ shop/
    mysql -uroot -p < sql/data.sql
    mysql -uroot -p < sql/user.sql
    mysql -uroot -p < sql/cart.sql
+   mysql -uroot -p < sql/order.sql
    ```
 
 2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
 
    > `db.properties` 已被 `.gitignore` 排除，不会提交到 GitHub。
    > 服务器部署时也可以把配置放到项目外，用 JVM 参数指定：`-Dshop.db.config=/opt/shop/db.properties`。
+
+   **邮件配置（可选）**：复制 `src/main/resources/mail.properties.example` 为 `mail.properties` 并填写 SMTP 授权码；
+   不配置时支付仍能成功，邮件记录为 `SKIPPED`；部署时可用 `-Dshop.mail.config=/opt/shop/mail.properties` 指定外部配置。
 
 3. **构建**：
 
@@ -65,6 +72,8 @@ shop/
    - 登录：<http://localhost:8080/shop/login>
    - 注册：<http://localhost:8080/shop/register>
    - 购物车：<http://localhost:8080/shop/cart>（需登录）
+   - 结算：<http://localhost:8080/shop/checkout>（需登录）
+   - 支付：<http://localhost:8080/shop/order/pay?orderNo=订单号>（需登录）
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号
@@ -82,7 +91,7 @@ shop/
 - [x] **P1** 商品详情 + 搜索 + 分页
 - [x] **P2** 用户注册 / 登录 / 注销 + 权限
 - [x] **P3** 购物车
-- [ ] P4 下单 + 模拟支付 + 邮件
+- [x] **P4** 下单 + 模拟支付 + 邮件
 - [ ] P5 我的订单
 - [ ] P6 后台商品管理
 - [ ] P7 后台订单管理

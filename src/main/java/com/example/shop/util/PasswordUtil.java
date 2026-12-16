@@ -10,6 +10,7 @@ import java.util.Base64;
 
 /**
  * 密码哈希工具：PBKDF2-HMAC-SHA256 + 随机盐。
+ * 本模块使用AI辅助编程
  *
  * <p>不引入第三方库，直接使用 JDK 自带的 SecretKeyFactory。
  * 存储格式：{@code pbkdf2$迭代次数$盐(Base64)$哈希(Base64)}，

@@ -30,9 +30,21 @@ public class CartDao {
      * @return 购物车项列表，可能为空
      */
     public List<CartItem> findByUser(long userId) throws SQLException {
+        try (Connection conn = DBUtil.getConnection()) {
+            return findByUser(conn, userId);
+        }
+    }
+
+    /**
+     * 在指定连接上查询购物车（下单事务内使用，保证读到的是同一事务的数据）。
+     *
+     * @param conn   事务连接
+     * @param userId 用户 ID
+     * @return 购物车项列表
+     */
+    public List<CartItem> findByUser(Connection conn, long userId) throws SQLException {
         List<CartItem> items = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(LIST_SQL)) {
+        try (PreparedStatement ps = conn.prepareStatement(LIST_SQL)) {
             ps.setLong(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -41,6 +53,17 @@ public class CartDao {
             }
         }
         return items;
+    }
+
+    /**
+     * 清空某用户的购物车（下单成功后调用，与建单在同一个事务中）。
+     */
+    public void deleteByUser(Connection conn, long userId) throws SQLException {
+        String sql = "DELETE FROM cart_item WHERE user_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.executeUpdate();
+        }
     }
 
     /**

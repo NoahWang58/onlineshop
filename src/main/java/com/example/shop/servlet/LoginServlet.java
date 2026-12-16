@@ -1,4 +1,4 @@
-package com.example.shop.controller;
+package com.example.shop.servlet;
 
 import com.example.shop.model.User;
 import com.example.shop.service.CartService;

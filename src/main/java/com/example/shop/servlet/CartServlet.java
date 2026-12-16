@@ -1,4 +1,4 @@
-package com.example.shop.controller;
+package com.example.shop.servlet;
 
 import com.example.shop.exception.ValidationException;
 import com.example.shop.model.CartItem;

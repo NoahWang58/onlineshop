@@ -98,9 +98,8 @@
                 </table>
             </div>
 
-            <div class="d-flex justify-content-end align-items-center gap-3 mt-3">
-                <span class="text-muted small">结算功能将在 P4 阶段开放</span>
-                <button class="btn btn-primary" type="button" disabled>去结算</button>
+            <div class="d-flex justify-content-end gap-3 mt-3">
+                <a class="btn btn-primary" href="${ctx}/checkout">去结算</a>
             </div>
         </c:otherwise>
     </c:choose>

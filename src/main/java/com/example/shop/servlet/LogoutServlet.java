@@ -1,4 +1,4 @@
-package com.example.shop.controller;
+package com.example.shop.servlet;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

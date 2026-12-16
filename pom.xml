@@ -49,6 +49,13 @@
       <artifactId>HikariCP</artifactId>
       <version>5.1.0</version>
     </dependency>
+
+    <!-- 邮件发送（Jakarta Mail 实现） -->
+    <dependency>
+      <groupId>org.eclipse.angus</groupId>
+      <artifactId>angus-mail</artifactId>
+      <version>2.0.3</version>
+    </dependency>
   </dependencies>
 
   <build>

@@ -1,4 +1,4 @@
-package com.example.shop.controller;
+package com.example.shop.servlet;
 
 import com.example.shop.dao.ProductDao;
 import com.example.shop.model.Product;
