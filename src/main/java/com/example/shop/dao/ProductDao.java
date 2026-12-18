@@ -119,7 +119,7 @@ public class ProductDao {
     /**
      * 生成 LIKE 的通配符参数。
      *
-     * <p>暂不转义关键词中的 % 和 _，如需严格匹配可在这里转义。</p>
+     * <p>暂不转义关键词中的 % 和 _，课设场景可以接受；如需严格匹配可在这里转义。</p>
      */
     private String likeValue(String keyword) {
         return "%" + keyword.trim() + "%";
