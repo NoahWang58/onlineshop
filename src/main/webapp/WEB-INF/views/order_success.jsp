@@ -63,9 +63,7 @@
             <a class="btn btn-primary" href="${ctx}/products">继续购物</a>
             <a class="btn btn-outline-secondary" href="${ctx}/cart">查看购物车</a>
             <a class="btn btn-outline-primary" href="${ctx}/mail">我的邮箱</a>
-            <p class="text-muted small mt-3 mb-0">
-                “我的订单”列表将在 P5 阶段提供。
-            </p>
+            <a class="btn btn-outline-secondary" href="${ctx}/orders">我的订单</a>
         </div>
     </div>
 </main>

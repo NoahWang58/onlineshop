@@ -9,6 +9,7 @@ import com.example.shop.model.OrderItem;
 import com.example.shop.model.OrderStatus;
 import com.example.shop.model.User;
 import com.example.shop.util.DBUtil;
+import com.example.shop.util.PageResult;
 import com.example.shop.util.PasswordUtil;
 
 import java.math.BigDecimal;
@@ -181,6 +182,102 @@ public class OrderService {
      */
     public List<OrderItem> findItems(long orderId) throws SQLException {
         return orderDao.findItems(orderId);
+    }
+
+    /**
+     * 分页查询当前用户的订单，可按状态筛选。
+     *
+     * @param status 状态，空串或非法值表示全部
+     */
+    public PageResult<Order> listOrders(long userId, String status, int page, int size) throws SQLException {
+        String normalized = normalizeStatus(status);
+        long total = orderDao.countByUser(userId, normalized);
+        int totalPages = (int) ((total + size - 1) / size);
+        if (totalPages > 0 && page > totalPages) {
+            page = totalPages;
+        }
+        if (page < 1) {
+            page = 1;
+        }
+        int offset = (page - 1) * size;
+        List<Order> orders = orderDao.findByUser(userId, normalized, offset, size);
+        return new PageResult<>(orders, page, size, total);
+    }
+
+    /**
+     * 按订单 ID 查询当前用户的订单，查不到返回 null（防止越权）。
+     */
+    public Order findOrderById(long userId, long orderId) throws SQLException {
+        return orderDao.findById(userId, orderId);
+    }
+
+    /**
+     * 取消订单（事务）：订单改为 CANCELLED，并把订单明细中的库存加回商品表。
+     *
+     * <p>只有待付款（PENDING）订单可以取消；取消后再次取消会被拒绝。</p>
+     */
+    public void cancelOrder(long userId, long orderId, String reason)
+            throws SQLException, ValidationException {
+        try (Connection conn = DBUtil.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                Order order = orderDao.findById(conn, userId, orderId);
+                if (order == null) {
+                    throw new ValidationException("订单不存在");
+                }
+                if (!OrderStatus.PENDING.equals(order.getStatus())) {
+                    throw new ValidationException("只有待付款的订单可以取消");
+                }
+                // 条件更新：只有仍是 PENDING 才更新成功，避免并发重复取消
+                int rows = orderDao.cancel(conn, userId, orderId, reason);
+                if (rows == 0) {
+                    throw new ValidationException("订单状态已变化，请刷新后重试");
+                }
+                // 把订单明细中的数量加回库存
+                List<OrderItem> items = orderDao.findItems(conn, orderId);
+                for (OrderItem item : items) {
+                    orderDao.restoreStock(conn, item.getProductId(), item.getQuantity());
+                }
+                conn.commit();
+            } catch (SQLException | ValidationException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    /**
+     * 确认收货：只有已发货（SHIPPED）的订单可以改为 COMPLETED。
+     */
+    public void confirmReceipt(long userId, long orderId) throws SQLException, ValidationException {
+        Order order = orderDao.findById(userId, orderId);
+        if (order == null) {
+            throw new ValidationException("订单不存在");
+        }
+        if (!OrderStatus.SHIPPED.equals(order.getStatus())) {
+            throw new ValidationException("只有已发货的订单可以确认收货");
+        }
+        if (!orderDao.confirmReceipt(userId, orderId)) {
+            throw new ValidationException("订单状态已变化，请刷新后重试");
+        }
+    }
+
+    /**
+     * 校验状态筛选参数，非法值按“全部”处理。
+     */
+    private String normalizeStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return "";
+        }
+        String value = status.trim();
+        if (OrderStatus.PENDING.equals(value) || OrderStatus.PAID.equals(value)
+                || OrderStatus.SHIPPED.equals(value) || OrderStatus.COMPLETED.equals(value)
+                || OrderStatus.CANCELLED.equals(value)) {
+            return value;
+        }
+        return "";
     }
 
     /**

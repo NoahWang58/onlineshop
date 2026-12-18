@@ -74,6 +74,7 @@ shop/
    - 结算：<http://localhost:8080/shop/checkout>（需登录）
    - 支付：<http://localhost:8080/shop/order/pay?orderNo=订单号>（需登录）
    - 我的邮箱：<http://localhost:8080/shop/mail>（需登录，站内模拟邮箱）
+   - 我的订单：<http://localhost:8080/shop/orders>（需登录，可筛选状态）
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号
@@ -94,7 +95,7 @@ shop/
 - [x] **P2** 用户注册 / 登录 / 注销 + 权限
 - [x] **P3** 购物车
 - [x] **P4** 下单 + 模拟支付 + 邮件
-- [ ] P5 我的订单
+- [x] **P5** 我的订单
 - [ ] P6 后台商品管理
 - [ ] P7 后台订单管理
 - [ ] P8 销售统计报表

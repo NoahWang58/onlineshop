@@ -65,6 +65,20 @@ public class Order {
     }
 
     /**
+     * 获取格式化的发货时间，没有则返回空串。
+     */
+    public String getShippedAtText() {
+        return format(shippedAt);
+    }
+
+    /**
+     * 获取格式化的完成时间，没有则返回空串。
+     */
+    public String getCompletedAtText() {
+        return format(completedAt);
+    }
+
+    /**
      * 把 LocalDateTime 格式化为 yyyy-MM-dd HH:mm。
      */
     private String format(LocalDateTime time) {

@@ -114,14 +114,117 @@ public class OrderDao {
      * 按订单 ID 查询某用户的订单（P5 订单详情会用到）。
      */
     public Order findById(long userId, long orderId) throws SQLException {
+        try (Connection conn = DBUtil.getConnection()) {
+            return findById(conn, userId, orderId);
+        }
+    }
+
+    /**
+     * 在指定连接上按订单 ID 查询某用户的订单（取消订单事务内使用）。
+     */
+    public Order findById(Connection conn, long userId, long orderId) throws SQLException {
         String sql = COLUMNS + " WHERE id = ? AND user_id = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, orderId);
             ps.setLong(2, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapRow(rs) : null;
             }
+        }
+    }
+
+    /**
+     * 分页查询某用户的订单，可按状态过滤。
+     *
+     * @param userId 用户 ID
+     * @param status 状态，为空表示全部
+     * @param offset 起始行
+     * @param size   每页条数
+     */
+    public List<Order> findByUser(long userId, String status, int offset, int size) throws SQLException {
+        boolean hasStatus = status != null && !status.isBlank();
+        String sql = COLUMNS + " WHERE user_id = ?" + (hasStatus ? " AND status = ?" : "")
+                + " ORDER BY id DESC LIMIT ? OFFSET ?";
+        List<Order> orders = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int index = 1;
+            ps.setLong(index++, userId);
+            if (hasStatus) {
+                ps.setString(index++, status);
+            }
+            ps.setInt(index++, size);
+            ps.setInt(index, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    orders.add(mapRow(rs));
+                }
+            }
+        }
+        return orders;
+    }
+
+    /**
+     * 统计某用户的订单总数，可按状态过滤。
+     */
+    public long countByUser(long userId, String status) throws SQLException {
+        boolean hasStatus = status != null && !status.isBlank();
+        String sql = "SELECT COUNT(*) FROM orders WHERE user_id = ?"
+                + (hasStatus ? " AND status = ?" : "");
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int index = 1;
+            ps.setLong(index++, userId);
+            if (hasStatus) {
+                ps.setString(index, status);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        }
+    }
+
+    /**
+     * 取消订单：只有 PENDING 状态能改为 CANCELLED。
+     *
+     * @return 受影响行数，0 表示状态已变化
+     */
+    public int cancel(Connection conn, long userId, long orderId, String reason) throws SQLException {
+        String sql = "UPDATE orders SET status = 'CANCELLED', cancel_reason = ? "
+                + "WHERE id = ? AND user_id = ? AND status = 'PENDING'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, reason);
+            ps.setLong(2, orderId);
+            ps.setLong(3, userId);
+            return ps.executeUpdate();
+        }
+    }
+
+    /**
+     * 取消订单时把库存加回去。
+     */
+    public void restoreStock(Connection conn, long productId, int quantity) throws SQLException {
+        String sql = "UPDATE product SET stock = stock + ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setLong(2, productId);
+            ps.executeUpdate();
+        }
+    }
+
+    /**
+     * 确认收货：只有 SHIPPED 状态能改为 COMPLETED。
+     *
+     * @return 是否更新成功
+     */
+    public boolean confirmReceipt(long userId, long orderId) throws SQLException {
+        String sql = "UPDATE orders SET status = 'COMPLETED', completed_at = NOW() "
+                + "WHERE id = ? AND user_id = ? AND status = 'SHIPPED'";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, orderId);
+            ps.setLong(2, userId);
+            return ps.executeUpdate() == 1;
         }
     }
 
@@ -149,11 +252,19 @@ public class OrderDao {
      * 查询某订单的全部明细。
      */
     public List<OrderItem> findItems(long orderId) throws SQLException {
+        try (Connection conn = DBUtil.getConnection()) {
+            return findItems(conn, orderId);
+        }
+    }
+
+    /**
+     * 在指定连接上查询某订单的全部明细（取消订单事务内使用）。
+     */
+    public List<OrderItem> findItems(Connection conn, long orderId) throws SQLException {
         String sql = "SELECT id, order_id, product_id, product_name, price, quantity, subtotal "
                 + "FROM order_item WHERE order_id = ? ORDER BY id";
         List<OrderItem> items = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
