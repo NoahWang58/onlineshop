@@ -9,6 +9,7 @@ import com.example.shop.model.OrderItem;
 import com.example.shop.model.OrderStatus;
 import com.example.shop.model.User;
 import com.example.shop.util.DBUtil;
+import com.example.shop.util.PasswordUtil;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -126,19 +127,29 @@ public class OrderService {
      * <p>先校验订单归属和状态，再用条件更新把 PENDING 改为 PAID；
      * 支付成功后发送订单确认邮件（邮件失败不影响支付结果）。</p>
      *
-     * @param user      当前登录用户
-     * @param orderNo   订单号
-     * @param payMethod 支付方式（模拟支付固定 MOCK）
+     * @param user        当前登录用户
+     * @param orderNo     订单号
+     * @param payMethod   支付方式（模拟支付固定 MOCK）
+     * @param payPassword 支付密码（6 位数字，演示账号默认 123456）
      * @return 支付后的订单
-     * @throws ValidationException 订单不存在、状态不允许支付或并发重复支付
+     * @throws ValidationException 订单不存在、状态不允许支付、支付密码错误或并发重复支付
      */
-    public Order pay(User user, String orderNo, String payMethod) throws SQLException, ValidationException {
+    public Order pay(User user, String orderNo, String payMethod, String payPassword)
+            throws SQLException, ValidationException {
         Order order = orderDao.findByOrderNo(user.getId(), orderNo);
         if (order == null) {
             throw new ValidationException("订单不存在");
         }
         if (!OrderStatus.PENDING.equals(order.getStatus())) {
             throw new ValidationException("当前订单状态不允许支付");
+        }
+
+        // 校验 6 位支付密码：格式不对或哈希不匹配都拒绝
+        if (payPassword == null || !payPassword.matches("\\d{6}")) {
+            throw new ValidationException("请输入 6 位数字支付密码");
+        }
+        if (!PasswordUtil.matches(payPassword, user.getPayPasswordHash())) {
+            throw new ValidationException("支付密码错误");
         }
 
         // 条件更新：只有 PENDING 能变成 PAID，避免重复支付

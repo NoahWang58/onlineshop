@@ -15,9 +15,10 @@ shop/
 │  ├─ data.sql            # 商品演示数据（20 条）
 │  ├─ user.sql         # P2：user 表 + 种子账号（增量脚本）
 │  ├─ cart.sql         # P3：购物车表（增量脚本）
-│  └─ order.sql        # P4：orders / order_item / email_log（增量脚本）
+│  ├─ order.sql        # P4：orders / order_item / email_log（增量脚本）
+│  └─ pay_password.sql # 支付密码字段 + 默认支付密码 123456
 ├─ src/main/java/com/example/shop/
-│  ├─ controller/         # Servlet：接收请求、调 Service/DAO、转发视图
+│  ├─ servlet/            # Servlet：接收请求、调 Service/DAO、转发视图
 │  ├─ dao/                # JDBC 数据访问，全部 PreparedStatement
 │  ├─ model/              # 实体类，与数据库表对应
 │  ├─ service/            # 业务规则与校验
@@ -26,9 +27,7 @@ shop/
 │  └─ util/               # DBUtil、PageResult、PasswordUtil
 ├─ src/main/resources/
 │  ├─ db.properties.example   # 数据库配置模板（提交到 Git）
-│  ├─ mail.properties.example # 邮件配置模板（提交到 Git）
-│  ├─ db.properties           # 真实账号密码（已在 .gitignore 中，不提交）
-│  └─ mail.properties         # SMTP 授权码（不提交）
+│  └─ db.properties           # 真实账号密码（已在 .gitignore 中，不提交）
 ├─ src/main/webapp/
 │  ├─ WEB-INF/
 │  │  ├─ web.xml          # Jakarta EE 6.0 部署描述符
@@ -47,6 +46,7 @@ shop/
    mysql -uroot -p < sql/user.sql
    mysql -uroot -p < sql/cart.sql
    mysql -uroot -p < sql/order.sql
+   mysql -uroot -p < sql/pay_password.sql
    ```
 
 2. **配置数据库连接**：复制 `src/main/resources/db.properties.example` 为同目录下的 `db.properties`，填写自己的用户名和密码。
@@ -54,8 +54,7 @@ shop/
    > `db.properties` 已被 `.gitignore` 排除，不会提交到 GitHub。
    > 服务器部署时也可以把配置放到项目外，用 JVM 参数指定：`-Dshop.db.config=/opt/shop/db.properties`。
 
-   **邮件配置（可选）**：复制 `src/main/resources/mail.properties.example` 为 `mail.properties` 并填写 SMTP 授权码；
-   不配置时支付仍能成功，邮件记录为 `SKIPPED`；部署时可用 `-Dshop.mail.config=/opt/shop/mail.properties` 指定外部配置。
+   本实验不接入真实 SMTP：支付成功后订单确认邮件保存在站内邮箱（`email_log` 表），从导航栏“我的邮箱”查看。
 
 3. **构建**：
 
@@ -74,6 +73,7 @@ shop/
    - 购物车：<http://localhost:8080/shop/cart>（需登录）
    - 结算：<http://localhost:8080/shop/checkout>（需登录）
    - 支付：<http://localhost:8080/shop/order/pay?orderNo=订单号>（需登录）
+   - 我的邮箱：<http://localhost:8080/shop/mail>（需登录，站内模拟邮箱）
    - 首页：<http://localhost:8080/shop/>
 
 ## 测试账号
@@ -84,6 +84,8 @@ shop/
 | 管理员 | `admin` | `admin123` | 后台功能在 P6 接入 |
 
 > 密码使用 PBKDF2-HMAC-SHA256（12 万次迭代 + 随机盐）存储，数据库里没有明文。
+>
+> **支付密码**：所有账号默认 `123456`（同样以 PBKDF2 哈希存储），用于模拟支付弹窗的验证。
 
 ## 开发进度
 

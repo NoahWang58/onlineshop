@@ -23,6 +23,8 @@ public class UserService {
     private static final int PASSWORD_MIN = 6;
     /** 密码最大长度。 */
     private static final int PASSWORD_MAX = 32;
+    /** 新用户默认支付密码（模拟支付用，课程演示账号统一为 123456）。 */
+    private static final String DEFAULT_PAY_PASSWORD = "123456";
 
     private final UserDao userDao = new UserDao();
 
@@ -67,6 +69,8 @@ public class UserService {
         user.setEmail(mail);
         // 只存哈希，不存明文
         user.setPasswordHash(PasswordUtil.hash(password));
+        // 模拟支付的支付密码统一初始化为 123456，同样只存哈希
+        user.setPayPasswordHash(PasswordUtil.hash(DEFAULT_PAY_PASSWORD));
         user.setRole("CUSTOMER");
         user.setStatus(1);
         userDao.insert(user);

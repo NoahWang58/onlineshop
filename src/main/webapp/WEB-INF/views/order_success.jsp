@@ -16,7 +16,7 @@
 
 <main class="container py-4">
     <div class="alert alert-success">
-        <strong>支付成功！</strong> 订单确认邮件已发送（发送结果见系统邮件日志）。
+        <strong>支付成功！</strong> 订单确认邮件已保存到站内邮箱。
     </div>
 
     <div class="card shadow-sm">
@@ -62,6 +62,7 @@
 
             <a class="btn btn-primary" href="${ctx}/products">继续购物</a>
             <a class="btn btn-outline-secondary" href="${ctx}/cart">查看购物车</a>
+            <a class="btn btn-outline-primary" href="${ctx}/mail">我的邮箱</a>
             <p class="text-muted small mt-3 mb-0">
                 “我的订单”列表将在 P5 阶段提供。
             </p>
@@ -74,5 +75,38 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<%-- 支付成功后的邮件提示弹窗：点击“查看邮件”进入站内邮箱详情 --%>
+<c:if test="${not empty email}">
+    <div class="modal fade" id="mailNoticeModal" tabindex="-1" aria-labelledby="mailNoticeLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="mailNoticeLabel">支付成功</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">
+                        购买成功邮件已存入站内邮箱（收件邮箱：
+                        <strong><c:out value="${email.toEmail}"/></strong>），请确认。
+                    </p>
+                    <p class="text-muted small mb-0">
+                        点击“查看邮件”可以打开站内邮箱查看邮件内容。
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">稍后查看</button>
+                    <a class="btn btn-primary" href="${ctx}/mail/detail?id=${email.id}">查看邮件</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 页面加载后自动弹出邮件提示
+        document.addEventListener('DOMContentLoaded', function () {
+            new bootstrap.Modal(document.getElementById('mailNoticeModal')).show();
+        });
+    </script>
+</c:if>
 </body>
 </html>

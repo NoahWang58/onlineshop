@@ -15,6 +15,8 @@ public class User {
     private String username;
     /** 密码哈希，对应 user.password_hash，格式为 pbkdf2$迭代次数$盐$哈希。 */
     private String passwordHash;
+    /** 支付密码哈希，对应 user.pay_password_hash（模拟支付时校验）。 */
+    private String payPasswordHash;
     /** 邮箱，对应 user.email。 */
     private String email;
     /** 角色，CUSTOMER 或 ADMIN，对应 user.role。 */
@@ -73,6 +75,20 @@ public class User {
      */
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    /**
+     * 获取支付密码哈希。
+     */
+    public String getPayPasswordHash() {
+        return payPasswordHash;
+    }
+
+    /**
+     * 设置支付密码哈希。
+     */
+    public void setPayPasswordHash(String payPasswordHash) {
+        this.payPasswordHash = payPasswordHash;
     }
 
     /**

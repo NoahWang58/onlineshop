@@ -44,8 +44,10 @@ public class CartServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        if (!"/cart".equals(req.getServletPath())) {
-            resp.sendRedirect(req.getContextPath() + "/cart");
+        String uri = req.getRequestURI();          // 含 contextPath
+        String target = req.getContextPath() + "/cart";
+        if (!target.equals(uri)) {
+            resp.sendRedirect(target);
             return;
         }
         showCart(req, resp);

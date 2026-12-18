@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
  * <p>后续阶段（P4 下单）会自动受这个 Filter 保护。</p>
  */
 @WebFilter(filterName = "authFilter",
-        urlPatterns = {"/cart", "/cart/*", "/checkout", "/order", "/order/*", "/orders"})
+        urlPatterns = {"/cart", "/cart/*", "/checkout", "/order", "/order/*", "/orders", "/mail", "/mail/*"})
 public class AuthFilter implements Filter {
 
     /**

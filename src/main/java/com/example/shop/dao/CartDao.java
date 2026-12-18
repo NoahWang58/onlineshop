@@ -17,12 +17,6 @@ import java.util.List;
  */
 public class CartDao {
 
-    /** 购物车 + 商品信息的连表查询。 */
-    private static final String LIST_SQL =
-            "SELECT c.id, c.product_id, p.name, p.price, p.stock, c.quantity "
-                    + "FROM cart_item c JOIN product p ON c.product_id = p.id "
-                    + "WHERE c.user_id = ? ORDER BY c.id";
-
     /**
      * 查询某用户的购物车，按加入顺序返回。
      *
@@ -44,7 +38,10 @@ public class CartDao {
      */
     public List<CartItem> findByUser(Connection conn, long userId) throws SQLException {
         List<CartItem> items = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(LIST_SQL)) {
+        String sql = "SELECT c.id, c.product_id, p.name, p.price, p.stock, c.quantity "
+                + "FROM cart_item c JOIN product p ON c.product_id = p.id "
+                + "WHERE c.user_id = ? ORDER BY c.id";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

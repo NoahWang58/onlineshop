@@ -22,6 +22,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/mail">我的邮箱</a>
+                    </li>
+                    <li class="nav-item">
                         <span class="navbar-text me-lg-3">
                             你好，<c:out value="${sessionScope.user.username}"/>
                         </span>

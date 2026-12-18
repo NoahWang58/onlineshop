@@ -18,7 +18,7 @@ public class UserDao {
 
     /** 查询列前缀，避免重复写字段列表。 */
     private static final String COLUMNS =
-            "SELECT id, username, password_hash, email, role, status, created_at FROM `user`";
+            "SELECT id, username, password_hash, pay_password_hash, email, role, status, created_at FROM `user`";
 
     /**
      * 按用户名查询用户。
@@ -59,16 +59,17 @@ public class UserDao {
      * @param user 已设置用户名、哈希、邮箱、角色的用户对象
      */
     public void insert(User user) throws SQLException {
-        String sql = "INSERT INTO `user` (username, password_hash, email, role, status) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO `user` (username, password_hash, pay_password_hash, email, role, status) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBUtil.getConnection();
              // RETURN_GENERATED_KEYS：插入后取回自增 id
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getUsername());
             ps.setString(2, user.getPasswordHash());
-            ps.setString(3, user.getEmail());
-            ps.setString(4, user.getRole());
-            ps.setInt(5, user.getStatus());
+            ps.setString(3, user.getPayPasswordHash());
+            ps.setString(4, user.getEmail());
+            ps.setString(5, user.getRole());
+            ps.setInt(6, user.getStatus());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -86,6 +87,7 @@ public class UserDao {
         user.setId(rs.getLong("id"));
         user.setUsername(rs.getString("username"));
         user.setPasswordHash(rs.getString("password_hash"));
+        user.setPayPasswordHash(rs.getString("pay_password_hash"));
         user.setEmail(rs.getString("email"));
         user.setRole(rs.getString("role"));
         user.setStatus(rs.getInt("status"));

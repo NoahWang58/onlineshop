@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS email_log
     to_email  VARCHAR(120) NOT NULL COMMENT '收件人',
     subject   VARCHAR(200) NOT NULL COMMENT '邮件主题',
     content   TEXT         NULL COMMENT '邮件正文',
-    status    VARCHAR(20)  NOT NULL COMMENT 'SUCCESS/FAILED/SKIPPED',
+    status    VARCHAR(20)  NOT NULL COMMENT 'SAVED（已保存到站内邮箱）',
     error_msg VARCHAR(500) NULL COMMENT '失败原因',
     created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
     PRIMARY KEY (id),

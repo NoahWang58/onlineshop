@@ -21,7 +21,6 @@ build/
 # --- 本地敏感配置文件---
 .env
 db.properties
-mail.properties
 
 # --- 个人规划文档（不提交） ---
 无关文件/

@@ -1,9 +1,11 @@
 package com.example.shop.servlet;
 
 import com.example.shop.exception.ValidationException;
+import com.example.shop.model.EmailLog;
 import com.example.shop.model.Order;
 import com.example.shop.model.OrderItem;
 import com.example.shop.model.User;
+import com.example.shop.service.MailService;
 import com.example.shop.service.OrderService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -33,6 +35,7 @@ public class PayServlet extends HttpServlet {
     private static final String SUCCESS_VIEW = "/WEB-INF/views/order_success.jsp";
 
     private final OrderService orderService = new OrderService();
+    private final MailService mailService = new MailService();
 
     /**
      * GET：/order/success 显示成功页，/order/pay 显示支付页。
@@ -67,8 +70,9 @@ public class PayServlet extends HttpServlet {
             return;
         }
         String orderNo = req.getParameter("orderNo");
+        String payPassword = req.getParameter("payPassword");
         try {
-            Order order = orderService.pay(user, orderNo, "MOCK");
+            Order order = orderService.pay(user, orderNo, "MOCK", payPassword);
             resp.sendRedirect(req.getContextPath() + "/order/success?orderNo=" + order.getOrderNo());
         } catch (ValidationException e) {
             // 支付失败：把原因带回支付页
@@ -103,6 +107,9 @@ public class PayServlet extends HttpServlet {
         List<OrderItem> items = orderService.findItems(order.getId());
         req.setAttribute("order", order);
         req.setAttribute("items", items);
+        // 支付成功页需要展示"邮件已发送"的弹窗，取出该订单最新的邮件记录
+        EmailLog email = mailService.findLatestEmail(order.getId(), user.getEmail());
+        req.setAttribute("email", email);
         req.getRequestDispatcher(view).forward(req, resp);
     }
 
